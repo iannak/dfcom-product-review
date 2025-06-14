@@ -14,10 +14,10 @@ import type { Product } from '../types';
 export const ProductForm = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [product, setProduct] = useState<Partial<Product>>({
+  const [product, setProduct] = useState<Partial<Omit<Product, 'price'> & { price: string }>>({
     name: '',
     description: '',
-    price: 0,
+    price: '',
     category: '',
   });
 
@@ -30,7 +30,12 @@ export const ProductForm = () => {
   const loadProduct = async () => {
     try {
       const data = await productService.getById(id!);
-      setProduct(data);
+      setProduct({
+        name: data.name,
+        description: data.description,
+        price: String(data.price),
+        category: data.category,
+      });
     } catch (error) {
       console.error('Error loading product:', error);
     }
@@ -39,10 +44,14 @@ export const ProductForm = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      const productToSave = {
+        ...product,
+        price: Number((product.price || '').toString().replace(',', '.')),
+      };
       if (id) {
-        await productService.update(id, product);
+        await productService.update(id, productToSave);
       } else {
-        await productService.create(product as Omit<Product, '_id' | 'createdAt'>);
+        await productService.create(productToSave as Omit<Product, '_id' | 'createdAt'>);
       }
       navigate('/products');
     } catch (error) {
@@ -79,9 +88,12 @@ export const ProductForm = () => {
             <TextField
               fullWidth
               label="Preço"
-              type="number"
+              type="text"
               value={product.price}
-              onChange={(e) => setProduct({ ...product, price: Number(e.target.value) })}
+              onChange={(e) => {
+                const value = e.target.value.replace(/[^0-9.,]/g, '').replace(',', '.');
+                setProduct({ ...product, price: value });
+              }}
               required
               style={{ marginBottom: '10px' }}
             />

@@ -1,7 +1,7 @@
 FROM node:18
 WORKDIR /app
-COPY . .
+COPY package*.json ./
 RUN npm install
-RUN npm run build
-RUN npm install -g serve
-CMD ["serve", "-s", "dist"]
+COPY . .
+EXPOSE 5173
+CMD ["npm", "run", "dev", "--", "--host"]

@@ -16,8 +16,8 @@ import {
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { productService, reviewService } from '../services/api';
 import type { Product, Review } from '../types';
+import { formatPrice, fixPriceFromDb } from '@/utils/formatPrice';
 
-// Create a custom event for review updates
 const REVIEW_ADDED_EVENT = 'reviewAdded';
 
 export const ProductDetail = () => {
@@ -82,7 +82,6 @@ export const ProductDetail = () => {
       setNewReview({ author: '', rating: 5, comment: '' });
       await loadReviews();
       
-      // Dispatch event to notify other components about the new review
       window.dispatchEvent(new CustomEvent(REVIEW_ADDED_EVENT, {
         detail: { productId: id }
       }));
@@ -108,7 +107,7 @@ export const ProductDetail = () => {
           <Typography color="text.secondary" fontSize={16}>{product.category}</Typography>
           <Typography variant="body1" sx={{ mt: 2 }}>{product.description}</Typography>
           <Typography variant="h5" color="primary" sx={{ mt: 2, mb: 1 }}>
-            R$ {product.price.toFixed(2)}
+            {formatPrice(fixPriceFromDb(product.price))}
           </Typography>
           <Box display="flex" alignItems="center" mt={2}>
             <Rating value={averageRating} readOnly precision={0.5} />

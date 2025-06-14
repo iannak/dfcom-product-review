@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import type { Product } from '@/types';
 import { productService, reviewService } from '@/services/api';
+import { formatPrice, fixPriceFromDb } from '@/utils/formatPrice';
 
 const REVIEW_ADDED_EVENT = 'reviewAdded';
 
@@ -115,7 +116,7 @@ export const ProductList = () => {
                     {product.description}
                   </Typography>
                   <Typography variant="h6" color="primary" sx={{ mb: 1, fontWeight: 700 }}>
-                    R$ {product.price.toFixed(2)}
+                    {formatPrice(fixPriceFromDb(product.price))}
                   </Typography>
                   <Box display="flex" alignItems="center" mb={2}>
                     <Rating
